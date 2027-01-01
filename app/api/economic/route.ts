@@ -28,7 +28,7 @@ async function getSeries(s:{id:string;name:string;group:string;unit:string;frequ
   const j=await r.json();observations=(j.observations||[]).filter((x:any)=>x.value!=="."&&Number.isFinite(Number(x.value))).reverse().map((x:any)=>({date:x.date,value:Number(x.value)}));
  }else{
   const r=await fetch("https://fred.stlouisfed.org/graph/fredgraph.csv?id="+s.id,{next:{revalidate:1800}});if(!r.ok)throw new Error(s.id+" FRED CSV "+r.status);
-  const csv=await r.text();observations=csv.trim().split(/\\r?\\n/).slice(1).map(line=>{const [date,raw]=line.split(",");return {date,value:Number(raw)}}).filter(x=>x.date&&Number.isFinite(x.value)).slice(-36);
+  const csv=await r.text();observations=csv.trim().split(/\r?\n/).slice(1).map(line=>{const [date,raw]=line.split(",");return {date,value:Number(raw)}}).filter(x=>x.date&&Number.isFinite(x.value)).slice(-36);
  }
  const latest=observations.at(-1),previous=observations.at(-2);
  return {...s,latest:latest?.value??null,previous:previous?.value??null,date:latest?.date??null,observations,status:latest?"available":"no-data"};
